@@ -1,0 +1,83 @@
+server:
+  http2:
+    enabled: true
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        show_sql: false
+        format_sql: true
+        globally_quoted_identifiers: true
+        jdbc:
+          time_zone: Asia/Jakarta
+    open-in-view: false
+    show-sql: false
+  datasource:
+    url: jdbc:postgresql://localhost:5432/demandlane
+    username: root
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    Hikari:
+      pool-name: demandlane
+      auto-commit: false
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      maximum-pool-size: 10
+      minimum-idle: 5
+      leak-detection-threshold: 60000
+      initialization-fail-timeout: 1
+  jta:
+    enabled: false
+
+library:
+  rules:
+    maxLoans: 3
+    loanDurationDays: 14
+    borrow-rule: |
+      name: "Borrow Rule"
+      description: "Validate borrowing eligibility"
+      priority: 1
+      condition: "availableCopies > 0 && activeLoans < maxLoans && overdueLoans == 0"
+      actions:
+        - "ctx.approved = true"
+
+springdoc:
+  show-actuator: true
+
+management:
+  endpoint:
+    health:
+      show-details: ALWAYS
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    org.springframework: INFO
+    com.teten.demandlane.service.springboot: INFO
+
+## FIXME : Customize JWT token and Swagger information for your application
+
+jwt:
+  secretKey: secret
+  issuer: www.teten-tech.com
+  expirationMinute: 10
+
+swagger:
+  contact-name: Teten Nugraha
+  contact-mail: teten.dev@gmail.com
+  contact-url: https://teten.com
+  app-name: Spring Boot Boilerplate Project
+  app-description: "Spring Boot Boilerplate is a starter kit. This project includes : Spring Boot(3.5.7), Spring Data JPA, Spring Validation, Spring Security + JWT Token, PostgreSQL, Mapstruct, Lombok, Swagger (Open API)"
+  app-version: 3.5.7
+  app-license-url: https://www.apache.org/licenses/LICENSE-2.0.html
+  app-license: Apache 2.0
